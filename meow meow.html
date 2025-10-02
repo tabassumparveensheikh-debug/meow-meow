@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Boyfriend's Day Surprise</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #fff5f8;
+      padding: 20px;
+    }
+
+    button {
+      padding: 12px 30px;
+      font-size: 16px;
+      border-radius: 25px;
+      border: none;
+      background-color: #d6336c;
+      color: white;
+      cursor: pointer;
+      margin: 10px;
+    }
+
+    button:focus {
+      outline: none;
+    }
+
+    #game-area {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      height: 400px;
+      margin: 20px auto;
+      background-color: #f8f8f8;
+      border: 2px solid #d6336c;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 30px;
+      top: 0;
+      animation-name: fall;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes fall {
+      to {
+        top: 100%;
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #certificate-section,
+    #love-letter {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 30px;
+      border: 5px solid #d6336c;
+      border-radius: 15px;
+      background: #fff0f6;
+      box-shadow: 0 0 15px rgba(214, 51, 108, 0.6);
+      font-family: 'Georgia', serif;
+      color: #a32f53;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Start Button -->
+  <div id="start-section">
+    <h1>Happy Boyfriend's Day 💖</h1>
+    <p>Click below to begin your surprise!</p>
+    <button onclick="startQuiz()">Start Surprise 🎉</button>
+  </div>
+
+  <!-- Quiz Section -->
+  <div id="quiz" class="hidden">
+    <div id="question-container">
+      <h2 id="question-text"></h2>
+      <div id="answers-container"></div>
+    </div>
+  </div>
+
+  <!-- Game Section -->
+  <div id="game" class="hidden">
+    <h2>Catch the Kisses! 💋</h2>
+    <p>Click on the falling hearts to catch kisses!</p>
+    <div id="game-area"></div>
+    <p>Score: <span id="score">0</span></p>
+    <button onclick="endGame()">I'm done catching kisses!</button>
+  </div>
+
+  <!-- Certificate -->
+  <div id="certificate-section" class="hidden">
+    <h2>Certificate of Best Boyfriend 🏆</h2>
+    <div id="certificate">
+      <h3 style="font-size: 28px; margin-bottom: 10px;">Certificate of Excellence</h3>
+      <p style="font-size: 18px;">This certificate proudly recognizes</p>
+      <p id="boyfriend-name" style="font-size: 32px; font-weight: bold; color: #d6336c;">Yashuuu</p>
+      <p style="font-size: 20px;">As the <em>Best Boyfriend Ever!</em></p>
+      <p style="margin-top: 20px;">
+        For catching <strong><span id="score-span">00</span></strong> kisses 💋<br/>
+        and being an amazing person every day.
+      </p>
+      <p style="margin-top: 40px; font-style: italic;">Keep shining and spreading love! ❤️</p>
+    </div>
+    <button onclick="showLoveLetter()">See your Love Letter 💌</button>
+  </div>
+
+  <!-- Love Letter -->
+  <div id="love-letter" class="hidden">
+    <h2>Love Letter for Yashuuu 💖</h2>
+    <p>
+      Happy Boyfriend’s Day Baby! ❤️<br><br>
+      Ye mera chhota sa surprise hai, aisa kuch maine first time kiya hai — hope aapko pasand aaye!<br><br>
+      Agar koi galti ho gayi ho, toh ignore kar dena… main toh aapka buddhu baby hi hu na! 😅<br><br>
+      I love you sooo much Baby! Mwwwaahhhhh! 💋<br><br>
+      Yours forever,<br>
+      Abiirraaaaa
+    </p>
+  </div>
+
+  <!-- Sounds -->
+  <audio id="catch-sound" src="https://actions.google.com/sounds/v1/foley/pop.ogg" preload="auto"></audio>
+  <audio id="celebration-sound" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" preload="auto"></audio>
+
+  <script>
+    const quizQuestions = [
+      {
+        question: "When did we first meet on Instagram?",
+        answers: [
+          { text: "19th Oct 2023", correct: true },
+          { text: "21st Oct 2023", correct: false },
+          { text: "14th Feb 2023", correct: false },
+          { text: "31st Dec 2023", correct: false }
+        ],
+        compliment: "Right! You remember the date perfectly! 💖"
+      },
+      {
+        question: "When did we hold hands for the first time?",
+        answers: [
+          { text: "June", correct: true },
+          { text: "May", correct: false },
+          { text: "August", correct: false },
+          { text: "April", correct: false }
+        ],
+        compliment: "Aww, that was such a sweet moment! 😊"
+      },
+      {
+        question: "Where did we see each other first in school?",
+        answers: [
+          { text: "School corridor", correct: false },
+          { text: "Cafeteria", correct: false },
+          { text: "Playground", correct: true },
+          { text: "Library", correct: false }
+        ],
+        compliment: "You got it! That moment was unforgettable! 💕"
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let gameInterval;
+
+    const gameArea = document.getElementById('game-area');
+    const scoreSpan = document.getElementById('score');
+    const catchSound = document.getElementById('catch-sound');
+    const celebrationSound = document.getElementById('celebration-sound');
+
+    function startQuiz() {
+      document.getElementById('start-section').classList.add('hidden');
+      document.getElementById('quiz').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = quizQuestions[currentQuestionIndex];
+      document.getElementById('question-text').textContent = q.question;
+      const container = document.getElementById('answers-container');
+      container.innerHTML = '';
+      q.answers.forEach(answer => {
+        const btn = document.createElement('button');
+        btn.textContent = answer.text;
+        btn.onclick = () => selectAnswer(answer.correct, q.compliment);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(isCorrect, compliment) {
+      alert(isCorrect ? compliment : "Oops! Not quite right, but close enough! 😊");
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizQuestions.length) {
+        showQuestion();
+      } else {
+        startGame();
+      }
+    }
+
+    function startGame() {
+      document.getElementById('quiz').classList.add('hidden');
+      document.getElementById('game').classList.remove('hidden');
+      score = 0;
+      scoreSpan.textContent = score;
+      gameInterval = setInterval(spawnHeart, 800);
+    }
+
+    function spawnHeart() {
+      const heart = document.createElement('div');
+      heart.textContent = "💋";
+      heart.className = 'heart';
+      heart.style.left = Math.random() * (gameArea.clientWidth - 30) + "px";
+      heart.style.animationDuration = (3 + Math.random() * 2) + "s";
+
+      heart.onclick = () => {
+        score++;
+        scoreSpan.textContent = score;
+        catchSound.currentTime = 0;
+        catchSound.play();
+        heart.remove();
+      };
+
+      heart.addEventListener('animationend', () => heart.remove());
+      gameArea.appendChild(heart);
+    }
+
+    function endGame() {
+      clearInterval(gameInterval);
+      document.getElementById('game').classList.add('hidden');
+      showCertificate();
+    }
+
+    function showCertificate() {
+      document.getElementById('certificate-section').classList.remove('hidden');
+      document.getElementById('score-span').textContent = score.toString().padStart(2, '0');
+      celebrationSound.play();
+    }
+
+    function showLoveLetter() {
+      document.getElementById('certificate-section').classList.add('hidden');
+      document.getElementById('love-letter').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
